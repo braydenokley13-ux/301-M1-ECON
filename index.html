@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venture Capital Tycoon</title>
+<style>
+/* ============================================================
+   ROOT & RESET
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1419;--bg2:#1a2332;--bg3:#243044;
+  --accent:#00d4aa;--accent2:#6366f1;--accent3:#3b82f6;
+  --green:#10b981;--yellow:#f59e0b;--red:#ef4444;--orange:#f97316;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --radius:12px;--radius-sm:8px;
+}
+html{font-size:16px}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+}
+button{
+  font-family:inherit;cursor:pointer;border:none;
+  border-radius:var(--radius-sm);font-weight:600;
+  transition:all .2s;
+}
+button:hover{transform:translateY(-1px);filter:brightness(1.1)}
+button:active{transform:translateY(0);filter:brightness(.95)}
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+
+/* --- TITLE SCREEN --- */
+#title-screen{
+  flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:2rem;
+  background:radial-gradient(ellipse at 50% 30%,#1a2332 0%,#0f1419 70%);
+}
+#title-screen h1{
+  font-size:3.2rem;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:.5rem;
+}
+#title-screen .subtitle{font-size:1.2rem;color:var(--text2);margin-bottom:2.5rem}
+.concept-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:.75rem;max-width:800px;margin-bottom:2.5rem;width:100%;
+}
+.concept-chip{
+  background:var(--bg2);border:1px solid var(--bg3);
+  border-radius:var(--radius-sm);padding:.6rem .8rem;
+  font-size:.8rem;color:var(--text2);text-align:left;
+}
+.concept-chip strong{color:var(--accent);display:block;margin-bottom:2px}
+.btn-start{
+  background:linear-gradient(135deg,var(--accent),#00b894);
+  color:#0f1419;font-size:1.2rem;padding:1rem 3rem;
+  border-radius:var(--radius);font-weight:700;letter-spacing:.5px;
+}
+
+/* --- GAME SCREEN --- */
+#game-screen{flex-direction:column;height:100vh}
+#top-bar{
+  display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;
+  padding:.8rem 1.5rem;background:var(--bg2);border-bottom:1px solid var(--bg3);
+}
+.stat-box{display:flex;flex-direction:column;gap:2px}
+.stat-label{font-size:.65rem;text-transform:uppercase;letter-spacing:1px;color:var(--text3)}
+.stat-value{font-size:1.1rem;font-weight:700}
+.stat-value.money{color:var(--accent)}
+.stat-value.year{color:var(--accent2)}
+.stat-value.market-up{color:var(--green)}
+.stat-value.market-down{color:var(--red)}
+.stat-value.market-neutral{color:var(--yellow)}
+#top-bar .spacer{flex:1}
+.btn-next{
+  background:var(--accent);color:#0f1419;padding:.5rem 1.5rem;font-size:.9rem;
+}
+
+/* --- MAIN LAYOUT --- */
+#main-area{display:flex;flex:1;overflow:hidden}
+#content{flex:1;overflow-y:auto;padding:1.5rem}
+#sidebar{
+  width:300px;background:var(--bg2);border-left:1px solid var(--bg3);
+  overflow-y:auto;padding:1rem;flex-shrink:0;
+}
+#sidebar h3{
+  font-size:.75rem;text-transform:uppercase;letter-spacing:1px;
+  color:var(--text3);margin-bottom:.75rem;
+}
+
+/* --- PHASE HEADER --- */
+.phase-header{margin-bottom:1.5rem}
+.phase-header h2{font-size:1.5rem;margin-bottom:.25rem}
+.phase-header .concept-tag{
+  display:inline-block;background:var(--accent2);color:white;
+  font-size:.7rem;padding:.2rem .6rem;border-radius:99px;
+  text-transform:uppercase;letter-spacing:.5px;font-weight:600;
+}
+.phase-header .phase-desc{color:var(--text2);margin-top:.5rem;font-size:.9rem}
+
+/* --- STARTUP CARDS --- */
+.startup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.startup-card{
+  background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);
+  padding:1.2rem;transition:all .25s;position:relative;
+}
+.startup-card:hover{border-color:var(--accent);box-shadow:0 0 20px rgba(0,212,170,.08)}
+.startup-card.invested{border-color:var(--accent);background:rgba(0,212,170,.05)}
+.startup-card .sector-badge{
+  font-size:.65rem;text-transform:uppercase;letter-spacing:.5px;
+  padding:.15rem .5rem;border-radius:99px;font-weight:600;
+  display:inline-block;margin-bottom:.5rem;
+}
+.sector-ai{background:rgba(99,102,241,.2);color:#a5b4fc}
+.sector-saas{background:rgba(59,130,246,.2);color:#93c5fd}
+.sector-fintech{background:rgba(0,212,170,.2);color:#6ee7b7}
+.sector-biotech{background:rgba(244,63,94,.2);color:#fda4af}
+.sector-cleantech{background:rgba(34,197,94,.2);color:#86efac}
+.sector-ecomm{background:rgba(249,115,22,.2);color:#fdba74}
+.startup-card h3{font-size:1.05rem;margin-bottom:.6rem}
+.startup-stats{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-bottom:.8rem}
+.startup-stat{font-size:.8rem;color:var(--text2)}
+.startup-stat span{color:var(--text);font-weight:600}
+.health-bar{
+  height:4px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-bottom:.8rem;
+}
+.health-bar-fill{height:100%;border-radius:99px;transition:width .5s}
+.invest-controls{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.invest-controls input{
+  width:80px;background:var(--bg3);border:1px solid var(--bg3);
+  color:var(--text);padding:.4rem .6rem;border-radius:var(--radius-sm);
+  font-size:.85rem;
+}
+.invest-controls input:focus{outline:none;border-color:var(--accent)}
+.btn-invest{background:var(--accent);color:#0f1419;padding:.4rem 1rem;font-size:.8rem}
+.btn-invest:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-pass{background:var(--bg3);color:var(--text2);padding:.4rem 1rem;font-size:.8rem}
+.btn-danger{background:var(--red);color:white;padding:.4rem 1rem;font-size:.8rem}
+.btn-warn{background:var(--yellow);color:#0f1419;padding:.4rem 1rem;font-size:.8rem}
+.btn-sm{padding:.35rem .8rem;font-size:.75rem}
+.invested-badge{
+  color:var(--accent);font-size:.8rem;font-weight:600;
+}
+
+/* --- PORTFOLIO CARDS (sidebar) --- */
+.portfolio-card{
+  background:var(--bg3);border-radius:var(--radius-sm);
+  padding:.7rem;margin-bottom:.5rem;font-size:.8rem;
+}
+.portfolio-card .pc-name{font-weight:700;margin-bottom:.25rem}
+.portfolio-card .pc-row{display:flex;justify-content:space-between;color:var(--text2)}
+.portfolio-card .pc-row span{color:var(--text)}
+.portfolio-empty{color:var(--text3);font-size:.8rem;font-style:italic}
+
+/* --- DECISION MODAL --- */
+.decision-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);
+  display:flex;align-items:center;justify-content:center;
+  z-index:100;padding:1rem;
+}
+.decision-box{
+  background:var(--bg2);border:1px solid var(--bg3);border-radius:var(--radius);
+  max-width:550px;width:100%;padding:2rem;
+}
+.decision-box h3{font-size:1.2rem;margin-bottom:.5rem}
+.decision-box .concept-tag{
+  display:inline-block;background:var(--accent2);color:white;
+  font-size:.65rem;padding:.15rem .5rem;border-radius:99px;
+  text-transform:uppercase;letter-spacing:.5px;font-weight:600;
+  margin-bottom:.75rem;
+}
+.decision-box p{color:var(--text2);font-size:.9rem;line-height:1.5;margin-bottom:1rem}
+.decision-choices{display:flex;flex-direction:column;gap:.5rem}
+.decision-choice{
+  background:var(--bg3);border:1px solid transparent;border-radius:var(--radius-sm);
+  padding:.8rem 1rem;text-align:left;color:var(--text);font-size:.85rem;
+  font-weight:500;
+}
+.decision-choice:hover{border-color:var(--accent);background:rgba(0,212,170,.05)}
+.decision-choice .choice-sub{display:block;color:var(--text2);font-size:.75rem;font-weight:400;margin-top:.2rem}
+
+/* --- INSIGHT TOAST --- */
+.insight-toast{
+  position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);
+  background:var(--bg2);border:1px solid var(--accent2);border-radius:var(--radius);
+  padding:1rem 1.5rem;max-width:500px;width:90%;z-index:200;
+  animation:slideUp .4s ease;
+}
+.insight-toast h4{color:var(--accent2);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem}
+.insight-toast p{color:var(--text2);font-size:.85rem;line-height:1.4}
+@keyframes slideUp{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* --- RESULTS --- */
+.results-section{max-width:700px;margin:0 auto;padding:2rem}
+.results-section h2{font-size:1.8rem;margin-bottom:1.5rem;text-align:center}
+.result-card{
+  background:var(--bg2);border-radius:var(--radius);padding:1.2rem;margin-bottom:1rem;
+}
+.result-card h4{margin-bottom:.5rem;font-size:1rem}
+.result-card p{color:var(--text2);font-size:.9rem;line-height:1.5}
+.result-number{font-size:2rem;font-weight:800;margin:.5rem 0}
+.result-number.positive{color:var(--green)}
+.result-number.negative{color:var(--red)}
+.result-number.neutral{color:var(--yellow)}
+
+/* --- FINAL SCREEN --- */
+#final-screen{flex-direction:column;align-items:center;padding:2rem;overflow-y:auto}
+.final-content{max-width:700px;width:100%;padding:2rem 0}
+.final-content h1{font-size:2.5rem;text-align:center;margin-bottom:.5rem}
+.final-grade{
+  font-size:6rem;font-weight:900;text-align:center;margin:1rem 0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.final-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0;
+}
+.final-stat{
+  background:var(--bg2);border-radius:var(--radius);padding:1.2rem;text-align:center;
+}
+.final-stat .fs-val{font-size:1.8rem;font-weight:800;color:var(--accent)}
+.final-stat .fs-label{font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.concept-breakdown{margin:2rem 0}
+.concept-breakdown h3{margin-bottom:1rem;font-size:1.1rem}
+.concept-row{
+  display:flex;align-items:center;gap:1rem;padding:.6rem 0;
+  border-bottom:1px solid var(--bg3);
+}
+.concept-row:last-child{border:none}
+.concept-name{flex:1;font-size:.85rem}
+.concept-score-bar{width:120px;height:6px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.concept-score-fill{height:100%;border-radius:99px;transition:width 1s}
+.concept-grade{width:30px;text-align:right;font-weight:700;font-size:.9rem}
+.btn-restart{
+  background:linear-gradient(135deg,var(--accent),#00b894);
+  color:#0f1419;font-size:1.1rem;padding:.8rem 2.5rem;
+  border-radius:var(--radius);font-weight:700;margin:1.5rem auto;display:block;
+}
+
+/* --- MARKET EVENT BANNER --- */
+.market-event{
+  background:linear-gradient(135deg,rgba(99,102,241,.15),rgba(0,212,170,.1));
+  border:1px solid var(--accent2);border-radius:var(--radius);
+  padding:1rem 1.2rem;margin-bottom:1.5rem;
+}
+.market-event h4{color:var(--accent2);margin-bottom:.3rem}
+.market-event p{color:var(--text2);font-size:.85rem}
+
+/* --- RESPONSIVE --- */
+@media(max-width:768px){
+  #sidebar{display:none}
+  #title-screen h1{font-size:2rem}
+  .concept-grid{grid-template-columns:1fr}
+  .final-stats{grid-template-columns:1fr}
+  .startup-grid{grid-template-columns:1fr}
+  #top-bar{gap:.75rem}
+}
+
+/* --- ANIMATIONS --- */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fade-in{animation:fadeIn .4s ease}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop-in{animation:pop .3s ease}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     TITLE SCREEN
+     ============================================================ -->
+<div id="title-screen" class="screen active">
+  <h1>Venture Capital Tycoon</h1>
+  <p class="subtitle">Learn economics by running a $50M startup fund over 5 years</p>
+  <div class="concept-grid">
+    <div class="concept-chip"><strong>Opportunity Cost</strong>Every dollar invested is a dollar you can't use elsewhere</div>
+    <div class="concept-chip"><strong>Time Value</strong>Early-stage startups grow; mature ones may stagnate</div>
+    <div class="concept-chip"><strong>Option Value</strong>Cash reserves let you seize future opportunities</div>
+    <div class="concept-chip"><strong>Diminishing Returns</strong>Over-funding one startup yields less and less</div>
+    <div class="concept-chip"><strong>Sunk Cost Fallacy</strong>Don't throw good money after bad</div>
+    <div class="concept-chip"><strong>Present Value</strong>A sure exit now vs. a risky bigger payout later</div>
+    <div class="concept-chip"><strong>Market Timing</strong>Deals vanish if you wait too long</div>
+  </div>
+  <button class="btn-start" onclick="startGame()">Launch Your Fund</button>
+</div>
+
+<!-- ============================================================
+     GAME SCREEN
+     ============================================================ -->
+<div id="game-screen" class="screen">
+  <div id="top-bar">
+    <div class="stat-box">
+      <span class="stat-label">Year</span>
+      <span class="stat-value year" id="stat-year">1 / 5</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Dry Powder</span>
+      <span class="stat-value money" id="stat-cash">$50.0M</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Deployed</span>
+      <span class="stat-value" id="stat-deployed">$0.0M</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Portfolio Value</span>
+      <span class="stat-value money" id="stat-portfolio">$0.0M</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Realized</span>
+      <span class="stat-value" id="stat-realized">$0.0M</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Market</span>
+      <span class="stat-value market-neutral" id="stat-market">Stable</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-next" id="btn-next" onclick="nextPhase()">Continue</button>
+  </div>
+  <div id="main-area">
+    <div id="content"></div>
+    <div id="sidebar">
+      <h3>Your Portfolio</h3>
+      <div id="portfolio-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     FINAL SCREEN
+     ============================================================ -->
+<div id="final-screen" class="screen"></div>
+
+<!-- ============================================================
+     JAVASCRIPT — GAME ENGINE
+     ============================================================ -->
+<script>
+/* =============================================================
+   DATA & CONSTANTS
+   ============================================================= */
+const FIRST_NAMES = [
+  'Apex','Nova','Pulse','Flux','Venn','Helix','Qubit','Nexus','Aura','Bolt',
+  'Crisp','Drift','Echo','Fern','Glint','Halo','Ion','Jade','Kite','Loom',
+  'Mist','Neon','Orb','Prism','Ripple','Spark','Tide','Umbra','Vox','Wren',
+  'Zephyr','Coda','Dune','Ember','Forge','Glyph','Hive','Inky','Jolt','Kelp'
+];
+const SUFFIXES = [
+  'AI','Labs','Tech','HQ','Systems','Cloud','Data','Net','Hub','Ops',
+  '.io','.ai','.co','Stack','Works','Base','Link','Verse','Flow','Sync'
+];
+const SECTORS = [
+  {name:'AI',css:'sector-ai'},
+  {name:'SaaS',css:'sector-saas'},
+  {name:'Fintech',css:'sector-fintech'},
+  {name:'Biotech',css:'sector-biotech'},
+  {name:'CleanTech',css:'sector-cleantech'},
+  {name:'E-Commerce',css:'sector-ecomm'}
+];
+const MARKET_EVENTS = [
+  {title:'AI Hype Wave',desc:'Investor frenzy boosts AI startup valuations by 40%.',effect:{sector:'AI',mult:1.4},sentiment:'up'},
+  {title:'Fintech Regulation Scare',desc:'New regulations hit fintech — valuations drop 30%.',effect:{sector:'Fintech',mult:0.7},sentiment:'down'},
+  {title:'Biotech Breakthrough',desc:'Major drug approval ignites biotech sector — valuations surge 35%.',effect:{sector:'Biotech',mult:1.35},sentiment:'up'},
+  {title:'Recession Fears',desc:'Economic downturn worries hit all sectors — valuations dip 15%.',effect:{sector:'all',mult:0.85},sentiment:'down'},
+  {title:'Bull Market Rally',desc:'Investor confidence soars — all startup valuations rise 20%.',effect:{sector:'all',mult:1.2},sentiment:'up'},
+  {title:'SaaS Saturation Warning',desc:'Analysts warn SaaS is overcrowded — sector valuations drop 25%.',effect:{sector:'SaaS',mult:0.75},sentiment:'down'},
+  {title:'CleanTech Policy Boost',desc:'Government subsidies announced — CleanTech valuations jump 35%.',effect:{sector:'CleanTech',mult:1.35},sentiment:'up'},
+  {title:'E-Commerce Logistics Crisis',desc:'Supply chain issues hurt E-Commerce — valuations fall 20%.',effect:{sector:'E-Commerce',mult:0.8},sentiment:'down'},
+  {title:'IPO Window Opens',desc:'Hot IPO market — exit multiples increase across the board.',effect:{sector:'all',mult:1.15},sentiment:'up'},
+  {title:'Tech Layoffs Spread',desc:'Big tech layoffs create uncertainty — all valuations dip 10%.',effect:{sector:'all',mult:0.9},sentiment:'down'},
+  {title:'Stable Quarter',desc:'Markets hold steady. No major shifts.',effect:{sector:'none',mult:1},sentiment:'neutral'},
+];
+
+/* =============================================================
+   GAME STATE
+   ============================================================= */
+let G = {};
+function freshState() {
+  return {
+    year: 1,
+    phase: 'deal',          // deal | review | exit | event | results
+    cash: 50,               // $M remaining
+    totalDeployed: 0,
+    totalRealized: 0,
+    portfolio: [],           // invested startups
+    exitedStartups: [],
+    availableDeals: [],
+    exitOffers: [],
+    marketSentiment: 'neutral',
+    marketEvent: null,
+    usedNames: new Set(),
+    yearHistory: [],
+    // economic scoring
+    eco: {
+      opportunity: [],   // tracks diversification quality
+      timeValue: [],     // tracks young vs old bets
+      optionValue: [],   // tracks cash reserve decisions
+      diminishing: [],   // tracks over-concentration
+      sunkCost: [],      // tracks cut-or-keep decisions
+      presentValue: [],  // tracks exit timing
+      marketTiming: [],  // tracks acting before deals vanish
+    },
+    pendingDecisions: [],
+    decisionActive: false,
+    insightQueue: [],
+    skipTutorial: false,
+  };
+}
+
+/* =============================================================
+   HELPERS
+   ============================================================= */
+const $ = id => document.getElementById(id);
+const rand = (a,b) => Math.random()*(b-a)+a;
+const randInt = (a,b) => Math.floor(rand(a,b+1));
+const pick = arr => arr[randInt(0,arr.length-1)];
+const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+const fmt = n => {
+  if(Math.abs(n)>=1) return '$'+n.toFixed(1)+'M';
+  return '$'+(n*1000).toFixed(0)+'K';
+};
+const pct = n => (n*100).toFixed(0)+'%';
+
+function genName(used) {
+  let tries=0, name;
+  do { name = pick(FIRST_NAMES)+' '+pick(SUFFIXES); tries++; }
+  while(used.has(name) && tries<100);
+  used.add(name);
+  return name;
+}
+
+function genStartup(year) {
+  const sector = pick(SECTORS);
+  const age = randInt(0,3);
+  const teamQuality = rand(.4,1);
+  const potential = rand(.3,1);
+  const health = clamp(rand(40,95) + teamQuality*20, 20, 100);
+  const baseVal = rand(2,15) * (1 + potential*.5);
+  const asking = clamp(rand(1,8), 1, G.cash * .8);
+  return {
+    id: Math.random().toString(36).slice(2,9),
+    name: genName(G.usedNames),
+    sector: sector.name,
+    sectorCss: sector.css,
+    age,
+    teamQuality,
+    potential,
+    health,
+    valuation: +baseVal.toFixed(1),
+    asking: +asking.toFixed(1),
+    invested: 0,
+    equity: 0,
+    turnsHeld: 0,
+    failed: false,
+    underperforming: false,
+  };
+}
+
+function portfolioValue() {
+  return G.portfolio.reduce((s,p) => s + (p.failed ? 0 : p.valuation * p.equity), 0);
+}
+
+function colorForHealth(h) {
+  if(h>=70) return 'var(--green)';
+  if(h>=40) return 'var(--yellow)';
+  return 'var(--red)';
+}
+
+function gradeFor(score) {
+  if(score>=90) return {letter:'A',color:'var(--green)'};
+  if(score>=75) return {letter:'B',color:'var(--accent)'};
+  if(score>=55) return {letter:'C',color:'var(--yellow)'};
+  if(score>=35) return {letter:'D',color:'var(--orange)'};
+  return {letter:'F',color:'var(--red)'};
+}
+
+/* =============================================================
+   UI UPDATES
+   ============================================================= */
+function updateTopBar() {
+  $('stat-year').textContent = G.year + ' / 5';
+  $('stat-cash').textContent = fmt(G.cash);
+  $('stat-deployed').textContent = fmt(G.totalDeployed);
+  $('stat-portfolio').textContent = fmt(portfolioValue());
+  $('stat-realized').textContent = fmt(G.totalRealized);
+  const el = $('stat-market');
+  el.textContent = G.marketSentiment==='up'?'Bullish':G.marketSentiment==='down'?'Bearish':'Stable';
+  el.className = 'stat-value market-'+({up:'up',down:'down',neutral:'neutral'}[G.marketSentiment]);
+}
+
+function renderPortfolio() {
+  const el = $('portfolio-list');
+  if(!G.portfolio.length){ el.innerHTML='<div class="portfolio-empty">No investments yet</div>'; return; }
+  el.innerHTML = G.portfolio.map(p => `
+    <div class="portfolio-card${p.failed?' style="opacity:.5"':''}">
+      <div class="pc-name">${p.name} ${p.failed?'<span style="color:var(--red)">[FAILED]</span>':''}</div>
+      <div class="pc-row">Sector <span>${p.sector}</span></div>
+      <div class="pc-row">Your Equity <span>${pct(p.equity)}</span></div>
+      <div class="pc-row">Invested <span>${fmt(p.invested)}</span></div>
+      <div class="pc-row">Value (your share) <span style="color:${p.failed?'var(--red)':'var(--accent)'}">${fmt(p.failed?0:p.valuation*p.equity)}</span></div>
+      <div class="pc-row">Health <span style="color:${colorForHealth(p.health)}">${p.health.toFixed(0)}%</span></div>
+    </div>
+  `).join('');
+}
+
+/* =============================================================
+   PHASE: DEAL FLOW
+   ============================================================= */
+function startDealPhase() {
+  G.phase = 'deal';
+  const count = randInt(4,6);
+  G.availableDeals = [];
+  for(let i=0;i<count;i++) G.availableDeals.push(genStartup(G.year));
+  renderDealPhase();
+  $('btn-next').textContent = 'Done Investing \u2192';
+}
+
+function renderDealPhase() {
+  const c = $('content');
+  let html = `
+    <div class="phase-header fade-in">
+      <h2>Year ${G.year} — Deal Flow</h2>
+      <span class="concept-tag">Opportunity Cost</span>
+      <span class="concept-tag" style="background:var(--orange)">Market Timing</span>
+      <p class="phase-desc">New startups are seeking funding. Every dollar you invest here is a dollar unavailable later.
+      Deals won't wait — other VCs are circling.</p>
+    </div>`;
+  html += `<div class="startup-grid">`;
+  for(const s of G.availableDeals) {
+    const alreadyInvested = G.portfolio.find(p=>p.id===s.id);
+    html += `
+    <div class="startup-card ${alreadyInvested?'invested':''} pop-in" id="card-${s.id}">
+      <span class="sector-badge ${s.sectorCss}">${s.sector}</span>
+      <h3>${s.name}</h3>
+      <div class="startup-stats">
+        <div class="startup-stat">Valuation <span>${fmt(s.valuation)}</span></div>
+        <div class="startup-stat">Asking <span>${fmt(s.asking)}</span></div>
+        <div class="startup-stat">Team <span>${'★'.repeat(Math.ceil(s.teamQuality*5))}</span></div>
+        <div class="startup-stat">Potential <span>${s.potential>.75?'High':s.potential>.45?'Medium':'Low'}</span></div>
+      </div>
+      <div class="health-bar"><div class="health-bar-fill" style="width:${s.health}%;background:${colorForHealth(s.health)}"></div></div>
+      ${alreadyInvested
+        ? `<div class="invested-badge">Invested ${fmt(alreadyInvested.invested)} for ${pct(alreadyInvested.equity)} equity</div>`
+        : `<div class="invest-controls">
+            <input type="number" id="amt-${s.id}" min="0.5" max="${Math.min(s.asking,G.cash).toFixed(1)}" step="0.5" value="${Math.min(s.asking,G.cash).toFixed(1)}" placeholder="$M"/>
+            <button class="btn-invest" onclick="investIn('${s.id}')" ${G.cash<0.5?'disabled':''}>Invest</button>
+            <button class="btn-pass btn-sm" onclick="passDeal('${s.id}')">Pass</button>
+          </div>`
+      }
+    </div>`;
+  }
+  html += `</div>`;
+  c.innerHTML = html;
+  updateTopBar();
+  renderPortfolio();
+}
+
+function investIn(id) {
+  const startup = G.availableDeals.find(s=>s.id===id);
+  if(!startup) return;
+  const input = document.getElementById('amt-'+id);
+  let amount = parseFloat(input.value);
+  if(isNaN(amount)||amount<=0) return;
+  amount = Math.min(amount, G.cash, startup.asking);
+  const equity = amount / startup.valuation;
+  startup.invested = amount;
+  startup.equity = equity;
+  G.cash = +(G.cash - amount).toFixed(1);
+  G.totalDeployed = +(G.totalDeployed + amount).toFixed(1);
+  G.portfolio.push({...startup});
+
+  // Economic tracking
+  G.eco.marketTiming.push(1); // acted on deal
+  if(startup.age<=1) G.eco.timeValue.push(1); // invested in young company
+  else G.eco.timeValue.push(0.3);
+
+  renderDealPhase();
+  showInsight('Opportunity Cost', `You allocated ${fmt(amount)} to ${startup.name}. That leaves ${fmt(G.cash)} for future opportunities — every investment is a trade-off.`);
+}
+
+function passDeal(id) {
+  G.availableDeals = G.availableDeals.filter(s=>s.id!==id);
+  G.eco.marketTiming.push(0.5); // passed — could be wise or missed
+  renderDealPhase();
+}
+
+/* =============================================================
+   PHASE: PORTFOLIO REVIEW
+   ============================================================= */
+function startReviewPhase() {
+  G.phase = 'review';
+  // Evolve startups
+  for(const p of G.portfolio) {
+    if(p.failed) continue;
+    p.turnsHeld++;
+    // Health changes
+    const teamBonus = (p.teamQuality - 0.5) * 10;
+    const potentialBonus = p.potential * 5;
+    const randomShock = rand(-15, 15);
+    p.health = clamp(p.health + teamBonus + potentialBonus + randomShock, 0, 100);
+
+    // Valuation changes
+    if(p.health > 60) {
+      p.valuation = +(p.valuation * rand(1.1, 1.5 + p.potential * 0.5)).toFixed(1);
+    } else if(p.health > 30) {
+      p.valuation = +(p.valuation * rand(0.8, 1.15)).toFixed(1);
+    } else {
+      p.valuation = +(p.valuation * rand(0.4, 0.8)).toFixed(1);
+    }
+
+    // Chance of failure
+    if(p.health < 20 && Math.random() < 0.5) {
+      p.failed = true;
+      p.health = 0;
+    }
+
+    // Flag underperformers for sunk cost test
+    if(!p.failed && p.valuation * p.equity < p.invested * 0.6 && p.turnsHeld >= 1) {
+      p.underperforming = true;
+    } else {
+      p.underperforming = false;
+    }
+  }
+
+  renderReviewPhase();
+  $('btn-next').textContent = 'Continue to Exits \u2192';
+}
+
+function renderReviewPhase() {
+  const c = $('content');
+  const underperformers = G.portfolio.filter(p => p.underperforming && !p.failed);
+  let html = `
+    <div class="phase-header fade-in">
+      <h2>Year ${G.year} — Portfolio Review</h2>
+      <span class="concept-tag" style="background:var(--red)">Sunk Cost Fallacy</span>
+      <span class="concept-tag" style="background:var(--yellow);color:#0f1419">Diminishing Returns</span>
+      <p class="phase-desc">Your startups have evolved. Review performance and decide: double down, hold, or cut your losses.</p>
+    </div>`;
+
+  if(G.portfolio.length === 0) {
+    html += `<p style="color:var(--text3)">You have no portfolio companies yet.</p>`;
+    c.innerHTML = html;
+    return;
+  }
+
+  html += `<div class="startup-grid">`;
+  for(const p of G.portfolio) {
+    const roi = p.failed ? -100 : (((p.valuation * p.equity) / p.invested - 1) * 100);
+    const roiColor = roi >= 0 ? 'var(--green)' : 'var(--red)';
+    html += `
+    <div class="startup-card ${p.underperforming?'style="border-color:var(--red)"':''} ${p.failed?'style="opacity:.5"':''} pop-in">
+      <span class="sector-badge ${p.sectorCss}">${p.sector}</span>
+      ${p.failed?'<span style="color:var(--red);float:right;font-weight:700">FAILED</span>':''}
+      ${p.underperforming?'<span style="color:var(--yellow);float:right;font-weight:700;font-size:.75rem">UNDERPERFORMING</span>':''}
+      <h3>${p.name}</h3>
+      <div class="startup-stats">
+        <div class="startup-stat">Valuation <span>${fmt(p.valuation)}</span></div>
+        <div class="startup-stat">Your Share <span style="color:${roiColor}">${fmt(p.failed?0:p.valuation*p.equity)}</span></div>
+        <div class="startup-stat">Invested <span>${fmt(p.invested)}</span></div>
+        <div class="startup-stat">ROI <span style="color:${roiColor}">${roi>=0?'+':''}${roi.toFixed(0)}%</span></div>
+      </div>
+      <div class="health-bar"><div class="health-bar-fill" style="width:${p.health}%;background:${colorForHealth(p.health)}"></div></div>
+      ${p.failed ? '<p style="color:var(--text3);font-size:.8rem">This startup has shut down. Your investment is lost.</p>' :
+        p.underperforming ? `
+          <p style="color:var(--yellow);font-size:.8rem;margin-bottom:.5rem">This company is burning cash with poor results. Cut losses or double down?</p>
+          <div class="invest-controls">
+            <button class="btn-danger btn-sm" onclick="cutStartup('${p.id}')">Cut Losses</button>
+            <button class="btn-warn btn-sm" onclick="doubleDown('${p.id}')">Double Down (+${fmt(Math.min(2,G.cash))})</button>
+          </div>` : `
+          <div class="invest-controls">
+            <button class="btn-pass btn-sm" onclick="holdStartup('${p.id}')">Hold</button>
+            ${G.cash >= 1 ? `<button class="btn-invest btn-sm" onclick="followOn('${p.id}')">Follow-on (+${fmt(Math.min(2,G.cash))})</button>` : ''}
+          </div>`
+      }
+    </div>`;
+  }
+  html += `</div>`;
+  c.innerHTML = html;
+  updateTopBar();
+  renderPortfolio();
+}
+
+function cutStartup(id) {
+  const p = G.portfolio.find(s=>s.id===id);
+  if(!p) return;
+  // Cutting a loser is the RIGHT economic choice
+  const recovered = +(p.valuation * p.equity * 0.5).toFixed(1); // fire sale
+  G.cash = +(G.cash + recovered).toFixed(1);
+  G.totalRealized = +(G.totalRealized + recovered).toFixed(1);
+  G.portfolio = G.portfolio.filter(s=>s.id!==id);
+  G.eco.sunkCost.push(1); // correctly avoided sunk cost trap
+  renderReviewPhase();
+  showInsight('Sunk Cost Fallacy', `Smart move. You recovered ${fmt(recovered)} instead of pouring more money into a sinking ship. What you already spent is gone — only future value matters.`);
+}
+
+function doubleDown(id) {
+  const p = G.portfolio.find(s=>s.id===id);
+  if(!p) return;
+  const amount = Math.min(2, G.cash);
+  if(amount <= 0) return;
+  p.invested = +(p.invested + amount).toFixed(1);
+  const newEquity = amount / p.valuation;
+  p.equity = +(p.equity + newEquity).toFixed(4);
+  G.cash = +(G.cash - amount).toFixed(1);
+  G.totalDeployed = +(G.totalDeployed + amount).toFixed(1);
+  // Doubling down on underperformer is usually the WRONG choice (sunk cost)
+  G.eco.sunkCost.push(0);
+  G.eco.diminishing.push(0);
+  renderReviewPhase();
+  showInsight('Sunk Cost Fallacy', `Careful! Investing more in an underperformer because of past investment is a classic sunk cost trap. Past spending shouldn't influence future decisions — only expected future returns should.`);
+}
+
+function holdStartup(id) {
+  // Neutral choice
+  renderReviewPhase();
+}
+
+function followOn(id) {
+  const p = G.portfolio.find(s=>s.id===id);
+  if(!p || p.failed) return;
+  const amount = Math.min(2, G.cash);
+  if(amount <= 0) return;
+  p.invested = +(p.invested + amount).toFixed(1);
+  const newEquity = amount / p.valuation;
+  p.equity = +(p.equity + newEquity).toFixed(4);
+  G.cash = +(G.cash - amount).toFixed(1);
+  G.totalDeployed = +(G.totalDeployed + amount).toFixed(1);
+
+  // Track diminishing returns based on concentration
+  const totalInvested = G.portfolio.reduce((s,x)=>s+x.invested,0);
+  const concentration = p.invested / Math.max(totalInvested, 1);
+  if(concentration > 0.5) G.eco.diminishing.push(0.2);
+  else G.eco.diminishing.push(0.8);
+
+  renderReviewPhase();
+  showInsight('Diminishing Returns', `You now have ${fmt(p.invested)} in ${p.name}. Remember: each additional dollar into the same company typically yields less marginal return. Diversification often wins.`);
+}
+
+/* =============================================================
+   PHASE: EXIT OPPORTUNITIES
+   ============================================================= */
+function startExitPhase() {
+  G.phase = 'exit';
+  G.exitOffers = [];
+  // Generate 1-2 exit offers for healthy portfolio companies
+  const eligible = G.portfolio.filter(p => !p.failed && p.valuation * p.equity >= 1);
+  const shuffled = [...eligible].sort(() => Math.random() - 0.5);
+  const count = Math.min(randInt(1, 2), shuffled.length);
+  for(let i = 0; i < count; i++) {
+    const p = shuffled[i];
+    const premium = rand(1.1, 1.8); // offer premium over current value
+    G.exitOffers.push({
+      startupId: p.id,
+      startup: p,
+      offerValue: +(p.valuation * p.equity * premium).toFixed(1),
+      premium: premium,
+    });
+  }
+  renderExitPhase();
+  $('btn-next').textContent = 'Continue to Market News \u2192';
+}
+
+function renderExitPhase() {
+  const c = $('content');
+  let html = `
+    <div class="phase-header fade-in">
+      <h2>Year ${G.year} — Exit Opportunities</h2>
+      <span class="concept-tag" style="background:var(--green)">Present Value</span>
+      <span class="concept-tag">Option Value</span>
+      <p class="phase-desc">Acquirers are making offers. Exit now for guaranteed cash, or hold for potentially higher future returns?
+      Remember: keeping cash preserves your options.</p>
+    </div>`;
+
+  if(G.exitOffers.length === 0) {
+    html += `<p style="color:var(--text3)">No exit offers this year. Your portfolio companies are too early-stage or no acquirers are interested.</p>`;
+  } else {
+    html += `<div class="startup-grid">`;
+    for(const offer of G.exitOffers) {
+      const p = offer.startup;
+      const currentVal = +(p.valuation * p.equity).toFixed(1);
+      const upside = ((offer.offerValue / currentVal - 1) * 100).toFixed(0);
+      html += `
+      <div class="startup-card pop-in" style="border-color:var(--green)">
+        <span class="sector-badge ${p.sectorCss}">${p.sector}</span>
+        <span style="color:var(--green);float:right;font-weight:700;font-size:.85rem">ACQUISITION OFFER</span>
+        <h3>${p.name}</h3>
+        <div class="startup-stats">
+          <div class="startup-stat">Your Share Value <span>${fmt(currentVal)}</span></div>
+          <div class="startup-stat">Offer Price <span style="color:var(--green)">${fmt(offer.offerValue)}</span></div>
+          <div class="startup-stat">Premium <span style="color:var(--green)">+${upside}%</span></div>
+          <div class="startup-stat">Health <span style="color:${colorForHealth(p.health)}">${p.health.toFixed(0)}%</span></div>
+        </div>
+        <div class="health-bar"><div class="health-bar-fill" style="width:${p.health}%;background:${colorForHealth(p.health)}"></div></div>
+        <p style="font-size:.8rem;color:var(--text2);margin-bottom:.8rem">
+          ${p.potential > .7 ? 'This company has high growth potential — it could be worth much more later, or it could decline.' :
+            p.potential > .4 ? 'Moderate growth potential remaining. Solid exit opportunity.' :
+            'Limited upside from here. This might be the best offer you get.'}
+        </p>
+        <div class="invest-controls">
+          <button class="btn-invest" onclick="acceptExit('${p.id}', ${offer.offerValue})">Accept (${fmt(offer.offerValue)} cash)</button>
+          <button class="btn-pass btn-sm" onclick="declineExit('${p.id}')">Hold — Decline Offer</button>
+        </div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  // Option value callout
+  html += `
+    <div style="margin-top:1.5rem;padding:1rem;background:var(--bg2);border-radius:var(--radius);border-left:3px solid var(--accent2);" class="fade-in">
+      <p style="font-size:.85rem;color:var(--text2)">
+        <strong style="color:var(--accent2)">Option Value Reminder:</strong>
+        You have <strong style="color:var(--accent)">${fmt(G.cash)}</strong> in reserves.
+        ${G.cash > 10 ? 'Good cash position — you have flexibility for future opportunities.' :
+          G.cash > 3 ? 'Moderate reserves. Consider whether exiting could give you more flexibility.' :
+          'Low reserves! Exiting a position could give you crucial dry powder for better future deals.'}
+      </p>
+    </div>`;
+
+  c.innerHTML = html;
+  updateTopBar();
+  renderPortfolio();
+}
+
+function acceptExit(id, amount) {
+  const p = G.portfolio.find(s => s.id === id);
+  if(!p) return;
+  G.cash = +(G.cash + amount).toFixed(1);
+  G.totalRealized = +(G.totalRealized + amount).toFixed(1);
+  const roi = ((amount / p.invested - 1) * 100).toFixed(0);
+  G.exitedStartups.push({...p, exitValue: amount, exitYear: G.year});
+  G.portfolio = G.portfolio.filter(s => s.id !== id);
+  G.exitOffers = G.exitOffers.filter(o => o.startupId !== id);
+
+  // Present value scoring: exiting low-potential companies is smart
+  if(p.potential < 0.5) G.eco.presentValue.push(1);
+  else if(p.potential < 0.7) G.eco.presentValue.push(0.7);
+  else G.eco.presentValue.push(0.4); // exiting high potential early is debatable
+
+  G.eco.optionValue.push(G.cash > 10 ? 0.8 : 1); // keeping cash = preserving options
+
+  renderExitPhase();
+  showInsight('Present Value', `You exited ${p.name} for ${fmt(amount)} (${roi >= 0 ? '+' : ''}${roi}% ROI). A guaranteed return now is often better than a uncertain future gain — that's the concept of present value.`);
+}
+
+function declineExit(id) {
+  G.exitOffers = G.exitOffers.filter(o => o.startupId !== id);
+  const p = G.portfolio.find(s => s.id === id);
+  if(p && p.potential > 0.6) G.eco.presentValue.push(0.8); // holding high potential is OK
+  else G.eco.presentValue.push(0.3); // holding low potential = risky
+  renderExitPhase();
+  showInsight('Present Value', `You chose to hold ${p?p.name:''}. If the company keeps growing, this could pay off. But remember: future returns must be discounted for risk and time.`);
+}
+
+/* =============================================================
+   PHASE: MARKET EVENT
+   ============================================================= */
+function startEventPhase() {
+  G.phase = 'event';
+  // Pick a market event
+  const event = pick(MARKET_EVENTS);
+  G.marketEvent = event;
+  G.marketSentiment = event.sentiment;
+
+  // Apply event effects
+  for(const p of G.portfolio) {
+    if(p.failed) continue;
+    if(event.effect.sector === 'all' || event.effect.sector === p.sector) {
+      p.valuation = +(p.valuation * event.effect.mult).toFixed(1);
+    }
+  }
+
+  renderEventPhase();
+  $('btn-next').textContent = 'See Year Results \u2192';
+}
+
+function renderEventPhase() {
+  const c = $('content');
+  const ev = G.marketEvent;
+  c.innerHTML = `
+    <div class="phase-header fade-in">
+      <h2>Year ${G.year} — Market News</h2>
+      <span class="concept-tag" style="background:var(--orange)">Market Timing Risk</span>
+    </div>
+    <div class="market-event pop-in">
+      <h4>${ev.title}</h4>
+      <p>${ev.desc}</p>
+    </div>
+    <div style="margin-top:1rem;padding:1rem;background:var(--bg2);border-radius:var(--radius);" class="fade-in">
+      <h4 style="margin-bottom:.5rem">Impact on Your Portfolio</h4>
+      ${G.portfolio.length === 0 ? '<p style="color:var(--text3);font-size:.85rem">No portfolio companies to affect.</p>' :
+        G.portfolio.map(p => {
+          const affected = ev.effect.sector === 'all' || ev.effect.sector === p.sector;
+          return `<p style="font-size:.85rem;color:${affected?(ev.effect.mult>1?'var(--green)':'var(--red)'):'var(--text3)'};margin-bottom:.25rem">
+            ${p.name} (${p.sector}): ${affected ? (ev.effect.mult > 1 ? 'Valuation increased' : 'Valuation decreased') : 'Not affected'}
+            — now worth ${fmt(p.valuation * p.equity)}
+          </p>`;
+        }).join('')
+      }
+      <p style="margin-top:1rem;font-size:.85rem;color:var(--text2);border-top:1px solid var(--bg3);padding-top:.75rem">
+        <strong style="color:var(--accent2)">Market Timing Lesson:</strong>
+        Markets are unpredictable. Diversifying across sectors reduces exposure to any single event.
+        ${G.portfolio.length > 0 ? (() => {
+          const sectors = new Set(G.portfolio.filter(p=>!p.failed).map(p=>p.sector));
+          return sectors.size >= 3 ? 'Your portfolio spans ' + sectors.size + ' sectors — good diversification!' :
+            'You\'re concentrated in just ' + sectors.size + ' sector(s) — that\'s higher risk.';
+        })() : ''}
+      </p>
+    </div>
+  `;
+  updateTopBar();
+  renderPortfolio();
+}
+
+/* =============================================================
+   PHASE: YEAR RESULTS
+   ============================================================= */
+function startResultsPhase() {
+  G.phase = 'results';
+  // Record year history
+  const pv = portfolioValue();
+  G.yearHistory.push({
+    year: G.year,
+    cash: G.cash,
+    portfolioValue: pv,
+    realized: G.totalRealized,
+    totalValue: G.cash + pv + G.totalRealized,
+    numCompanies: G.portfolio.filter(p=>!p.failed).length,
+  });
+
+  // Track option value based on cash reserves
+  const cashRatio = G.cash / 50;
+  if(G.year < 5) {
+    if(cashRatio > 0.15) G.eco.optionValue.push(0.8);
+    else G.eco.optionValue.push(0.3);
+  }
+
+  // Track diversification for opportunity cost
+  const sectors = new Set(G.portfolio.filter(p=>!p.failed).map(p=>p.sector));
+  G.eco.opportunity.push(Math.min(sectors.size / 3, 1));
+
+  // Track concentration for diminishing returns
+  if(G.portfolio.length > 0) {
+    const maxInvest = Math.max(...G.portfolio.map(p=>p.invested));
+    const totalInvest = G.portfolio.reduce((s,p)=>s+p.invested,0);
+    const concentration = totalInvest > 0 ? maxInvest / totalInvest : 0;
+    G.eco.diminishing.push(concentration < 0.5 ? 1 : concentration < 0.7 ? 0.5 : 0.2);
+  }
+
+  renderResultsPhase();
+  $('btn-next').textContent = G.year >= 5 ? 'See Final Results \u2192' : `Start Year ${G.year + 1} \u2192`;
+}
+
+function renderResultsPhase() {
+  const c = $('content');
+  const h = G.yearHistory[G.yearHistory.length - 1];
+  const multiplier = (h.totalValue / 50).toFixed(2);
+  const multColor = multiplier >= 1 ? 'positive' : 'negative';
+
+  let html = `
+    <div class="results-section fade-in">
+      <h2>Year ${G.year} Results</h2>
+      <div class="result-card">
+        <h4>Fund Performance</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-top:.5rem">
+          <div><div class="stat-label">Dry Powder</div><div class="result-number ${G.cash>5?'positive':'negative'}" style="font-size:1.5rem">${fmt(G.cash)}</div></div>
+          <div><div class="stat-label">Portfolio Value</div><div class="result-number positive" style="font-size:1.5rem">${fmt(h.portfolioValue)}</div></div>
+          <div><div class="stat-label">Realized Exits</div><div class="result-number positive" style="font-size:1.5rem">${fmt(h.realized)}</div></div>
+          <div><div class="stat-label">Total Value</div><div class="result-number ${multColor}" style="font-size:1.5rem">${fmt(h.totalValue)}</div></div>
+          <div><div class="stat-label">Return Multiple</div><div class="result-number ${multColor}" style="font-size:1.5rem">${multiplier}x</div></div>
+          <div><div class="stat-label">Active Companies</div><div class="result-number neutral" style="font-size:1.5rem">${h.numCompanies}</div></div>
+        </div>
+      </div>`;
+
+  // Year-over-year comparison
+  if(G.yearHistory.length > 1) {
+    const prev = G.yearHistory[G.yearHistory.length - 2];
+    const change = h.totalValue - prev.totalValue;
+    html += `
+      <div class="result-card">
+        <h4>Year-over-Year</h4>
+        <p style="font-size:1.1rem">Fund value changed by <strong style="color:${change>=0?'var(--green)':'var(--red)'}">${change>=0?'+':''}${fmt(change)}</strong></p>
+      </div>`;
+  }
+
+  html += `</div>`;
+  c.innerHTML = html;
+  updateTopBar();
+  renderPortfolio();
+}
+
+/* =============================================================
+   PHASE FLOW CONTROLLER
+   ============================================================= */
+function nextPhase() {
+  switch(G.phase) {
+    case 'deal':
+      startReviewPhase();
+      break;
+    case 'review':
+      startExitPhase();
+      break;
+    case 'exit':
+      startEventPhase();
+      break;
+    case 'event':
+      startResultsPhase();
+      break;
+    case 'results':
+      if(G.year >= 5) {
+        showFinalScreen();
+      } else {
+        G.year++;
+        startDealPhase();
+      }
+      break;
+  }
+}
+
+/* =============================================================
+   FINAL SCORE SCREEN
+   ============================================================= */
+function showFinalScreen() {
+  showScreen('final-screen');
+
+  // Final liquidation: sell remaining portfolio at current value
+  let liquidation = 0;
+  for(const p of G.portfolio) {
+    if(!p.failed) {
+      const val = +(p.valuation * p.equity * 0.85).toFixed(1); // 15% liquidity discount
+      liquidation += val;
+      G.exitedStartups.push({...p, exitValue: val, exitYear: 5});
+    }
+  }
+  G.totalRealized = +(G.totalRealized + liquidation).toFixed(1);
+
+  const totalReturn = G.cash + G.totalRealized;
+  const multiple = (totalReturn / 50).toFixed(2);
+  const irr = ((Math.pow(totalReturn / 50, 1/5) - 1) * 100).toFixed(1);
+
+  // Calculate concept scores
+  const avg = arr => arr.length === 0 ? 50 : (arr.reduce((s,v)=>s+v,0) / arr.length) * 100;
+  const scores = {
+    'Opportunity Cost': avg(G.eco.opportunity),
+    'Time Value': avg(G.eco.timeValue),
+    'Option Value': avg(G.eco.optionValue),
+    'Diminishing Returns': avg(G.eco.diminishing),
+    'Sunk Cost Awareness': avg(G.eco.sunkCost),
+    'Present Value': avg(G.eco.presentValue),
+    'Market Timing': avg(G.eco.marketTiming),
+  };
+  const overallScore = Object.values(scores).reduce((s,v)=>s+v,0) / 7;
+  const fundGrade = gradeFor(multiple >= 3 ? 95 : multiple >= 2 ? 80 : multiple >= 1.5 ? 65 : multiple >= 1 ? 45 : 20);
+  const ecoGrade = gradeFor(overallScore);
+  // Combined
+  const combined = (overallScore + (multiple >= 3 ? 95 : multiple >= 2 ? 80 : multiple >= 1.5 ? 65 : multiple >= 1 ? 45 : 20)) / 2;
+  const finalGrade = gradeFor(combined);
+
+  let html = `
+    <div class="final-content fade-in">
+      <h1>Fund Closed</h1>
+      <p style="text-align:center;color:var(--text2);margin-bottom:1rem">Your 5-year fund has reached its term. Here's how you did.</p>
+      <div class="final-grade">${finalGrade.letter}</div>
+      <p style="text-align:center;color:var(--text2);font-size:.9rem">Overall Grade (Returns + Economic Thinking)</p>
+
+      <div class="final-stats">
+        <div class="final-stat">
+          <div class="fs-val" style="color:${multiple>=1?'var(--green)':'var(--red)'}">${multiple}x</div>
+          <div class="fs-label">Return Multiple</div>
+        </div>
+        <div class="final-stat">
+          <div class="fs-val">${fmt(totalReturn)}</div>
+          <div class="fs-label">Total Returns</div>
+        </div>
+        <div class="final-stat">
+          <div class="fs-val">${irr}%</div>
+          <div class="fs-label">Annualized IRR</div>
+        </div>
+      </div>
+
+      <div class="final-stats" style="grid-template-columns:1fr 1fr;margin-top:0">
+        <div class="final-stat">
+          <div class="fs-val" style="font-size:1.4rem">${fundGrade.letter}</div>
+          <div class="fs-label">Fund Performance</div>
+        </div>
+        <div class="final-stat">
+          <div class="fs-val" style="font-size:1.4rem">${ecoGrade.letter}</div>
+          <div class="fs-label">Economic Thinking</div>
+        </div>
+      </div>
+
+      <div class="concept-breakdown">
+        <h3>Economic Concept Scorecard</h3>
+        ${Object.entries(scores).map(([name, score]) => {
+          const g = gradeFor(score);
+          return `
+          <div class="concept-row">
+            <div class="concept-name">${name}</div>
+            <div class="concept-score-bar">
+              <div class="concept-score-fill" style="width:${score}%;background:${g.color}"></div>
+            </div>
+            <div class="concept-grade" style="color:${g.color}">${g.letter}</div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="result-card" style="background:var(--bg2)">
+        <h4>Key Takeaways</h4>
+        <ul style="color:var(--text2);font-size:.85rem;line-height:1.8;padding-left:1.2rem">
+          ${scores['Sunk Cost Awareness'] < 50 ? '<li><strong>Sunk Cost Trap:</strong> You held onto underperformers too long. Past investment shouldn\'t dictate future decisions — only expected future returns matter.</li>' : '<li><strong>Sunk Cost Discipline:</strong> Good job cutting losers! You correctly ignored sunk costs and focused on future expected value.</li>'}
+          ${scores['Opportunity Cost'] < 50 ? '<li><strong>Diversification:</strong> Your portfolio was too concentrated. Spreading capital across sectors reduces risk and captures more opportunities.</li>' : '<li><strong>Capital Allocation:</strong> Solid diversification across your portfolio. You balanced opportunity costs well.</li>'}
+          ${scores['Option Value'] < 50 ? '<li><strong>Flexibility:</strong> You deployed too much too early, leaving no dry powder for future opportunities. Cash has option value!</li>' : '<li><strong>Option Value:</strong> You kept healthy reserves, preserving your ability to pounce on future opportunities.</li>'}
+          ${scores['Present Value'] < 50 ? '<li><strong>Exit Timing:</strong> Consider taking guaranteed exits more often. A bird in hand is worth two in the bush — that\'s present value thinking.</li>' : '<li><strong>Exit Timing:</strong> Good balance between locking in returns and holding for upside. You understand present value well.</li>'}
+          ${scores['Market Timing'] < 50 ? '<li><strong>Market Timing:</strong> You passed on too many deals or hesitated. In VC, the best deals don\'t wait around.</li>' : '<li><strong>Market Timing:</strong> You acted decisively on opportunities while maintaining discipline.</li>'}
+          ${scores['Diminishing Returns'] < 50 ? '<li><strong>Over-Concentration:</strong> Pouring more into the same company hits diminishing returns. Spread your bets!</li>' : '<li><strong>Portfolio Balance:</strong> Good spread across investments, avoiding diminishing returns from over-concentration.</li>'}
+          <li><strong>Overall:</strong> ${multiple >= 2 ? 'Excellent returns! Your fund LPs are thrilled.' : multiple >= 1.5 ? 'Solid returns above the benchmark. A respectable fund.' : multiple >= 1 ? 'You returned capital, but barely beat a savings account.' : 'Your fund lost money. Time to reflect on strategy.'}</li>
+        </ul>
+      </div>
+
+      <button class="btn-restart" onclick="startGame()">Play Again</button>
+    </div>`;
+
+  $('final-screen').innerHTML = html;
+}
+
+/* =============================================================
+   INSIGHT TOASTS
+   ============================================================= */
+let insightTimeout;
+function showInsight(title, text) {
+  // Remove existing
+  document.querySelectorAll('.insight-toast').forEach(el => el.remove());
+  const div = document.createElement('div');
+  div.className = 'insight-toast';
+  div.innerHTML = `<h4>${title}</h4><p>${text}</p>`;
+  document.body.appendChild(div);
+  clearTimeout(insightTimeout);
+  insightTimeout = setTimeout(() => div.remove(), 5000);
+  div.onclick = () => div.remove();
+}
+
+/* =============================================================
+   SCREEN MANAGEMENT
+   ============================================================= */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+/* =============================================================
+   GAME START
+   ============================================================= */
+function startGame() {
+  G = freshState();
+  showScreen('game-screen');
+  updateTopBar();
+  renderPortfolio();
+  startDealPhase();
+}
+</script>
+</body>
+</html>
